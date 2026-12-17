@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Budget mensuel : bourse, dépenses fixes, épargne, dépenses du quotidien et reste à vivre, mois par mois. Tes données restent sur ton appareil." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b3b39" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1514" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Budget mensuel" />
+    <meta name="application-name" content="Budget mensuel" />
+    <meta property="og:title" content="Budget mensuel" />
+    <meta property="og:description" content="Mon budget mois par mois : revenus, dépenses fixes, épargne et reste à vivre." />
+    <meta property="og:type" content="website" />
+    <link rel="manifest" href="assets/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+    <title>Budget mensuel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f3f7f5;
+        --surface: #ffffff;
+        --surface-alt: #eaf1ed;
+        --text: #14211f;
+        --dim: #5c6b68;
+        --border: #dce6e1;
+        --accent: #0b3b39;
+        --on-accent: #ffffff;
+        --hero: #0b3b39;
+        --hero-text: #f2f8f5;
+        --hero-dim: #a9c6bd;
+        --hero-track: rgba(255, 255, 255, 0.18);
+        --income: #177e6c;
+        --fixed: #c7512f;
+        --savings: #d98e1f;
+        --daily: #7a5ea8;
+        --rest: #2e9e7b;
+        --danger: #b3261e;
+        --danger-soft: #fdecea;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(11, 59, 57, 0.06), 0 8px 24px -18px rgba(11, 59, 57, 0.35);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1514;
+          --surface: #16201e;
+          --surface-alt: #1d2a27;
+          --text: #eef4f1;
+          --dim: #9db0a9;
+          --border: #26332f;
+          --accent: #7fd1be;
+          --on-accent: #06231f;
+          --hero: #0e2e2b;
+          --hero-text: #f2f8f5;
+          --hero-dim: #93b8ad;
+          --income: #3ec9a7;
+          --fixed: #f08a63;
+          --savings: #f2b04e;
+          --daily: #b79ce0;
+          --rest: #4cc79b;
+          --danger: #ff8a80;
+          --danger-soft: #3a1d1a;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      button, select, input:not([type="checkbox"]) { min-height: 2.5rem; }
+      :focus-visible { outline: 2px solid var(--income); outline-offset: 2px; }
+      main { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2.5rem; }
+
+      /* Navigation par mois */
+      .month-nav {
+        display: flex; align-items: center; gap: 0.5rem;
+        padding: 1.1rem 0 0.9rem;
+      }
+      .nav-btn {
+        flex: none; width: 2.75rem; height: 2.75rem;
+        display: grid; place-items: center;
+        border: 1px solid var(--border); border-radius: 999px;
+        background: var(--surface); color: var(--text);
+      }
+      .nav-btn svg { width: 1.15rem; height: 1.15rem; }
+      .month-title { flex: 1; text-align: center; min-width: 0; }
+      .month-title h1 {
+        margin: 0; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em;
+        text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .today-link {
+        border: none; background: none; padding: 0.15rem 0.5rem; min-height: 2rem;
+        color: var(--income); font-size: 0.9rem; font-weight: 600;
+      }
+      .today-link[hidden] { display: none; }
+
+      /* Bandeau reste à vivre */
+      .hero {
+        background: var(--hero); color: var(--hero-text);
+        border-radius: calc(var(--radius) + 6px);
+        padding: 1.35rem 1.4rem 1.25rem;
+        box-shadow: var(--shadow);
+      }
+      .hero-label { margin: 0; font-size: 0.95rem; font-weight: 600; color: var(--hero-dim); }
+      .hero-amount { margin: 0.1rem 0 0; font-size: clamp(2.6rem, 11vw, 3.6rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+      .hero-amount.negative { color: #ffb4a2; }
+      .hero-sub { margin: 0.45rem 0 0; color: var(--hero-dim); font-size: 0.98rem; }
+      .hero-sub strong { color: var(--hero-text); font-weight: 600; }
+      .hero-bar {
+        margin-top: 1rem; height: 0.55rem; border-radius: 999px;
+        background: var(--hero-track); overflow: hidden; display: flex;
+      }
+      .hero-bar span { display: block; height: 100%; }
+      .hero-bar .seg-fixed { background: #f08a63; }
+      .hero-bar .seg-savings { background: #f2b04e; }
+      .hero-bar .seg-daily { background: #b79ce0; }
+      .hero-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin-top: 0.65rem; font-size: 0.88rem; color: var(--hero-dim); }
+      .hero-legend i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 3px; margin-right: 0.35rem; }
+
+      .layout { display: grid; gap: 1rem; margin-top: 1rem; }
+      @media (min-width: 56rem) {
+        .layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; }
+        .col-side { position: sticky; top: 1rem; }
+      }
+      .col-main, .col-side { display: grid; gap: 1rem; min-width: 0; }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 1.05rem 1.1rem 0.9rem;
+      }
+      .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+      .card-head h2 { margin: 0; font-size: 1.08rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+      .card-head h2 i { width: 0.7rem; height: 0.7rem; border-radius: 4px; flex: none; }
+      .card-total { font-weight: 700; font-size: 1.02rem; white-space: nowrap; }
+      .card-note { margin: 0.3rem 0 0; color: var(--dim); font-size: 0.9rem; }
+
+      .rows { list-style: none; margin: 0.55rem 0 0; padding: 0; }
+      .row {
+        display: flex; align-items: center; gap: 0.6rem;
+        padding: 0.55rem 0; border-top: 1px solid var(--border);
+      }
+      .row:first-child { border-top: none; }
+      .row-main { flex: 1; min-width: 0; }
+      .row-label { display: block; font-weight: 500; overflow-wrap: anywhere; }
+      .row-meta { display: block; color: var(--dim); font-size: 0.85rem; margin-top: 0.05rem; }
+      .badge {
+        display: inline-block; vertical-align: 0.12em; margin-left: 0.4rem;
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em;
+        color: var(--income); background: var(--surface-alt);
+        border-radius: 999px; padding: 0.12rem 0.5rem;
+      }
+      .cat-dot { flex: none; width: 0.65rem; height: 0.65rem; border-radius: 999px; }
+      .row-amount { font-weight: 600; white-space: nowrap; }
+      .icon-btn {
+        flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+        border: none; border-radius: 999px; background: none; color: var(--dim);
+      }
+      .icon-btn:hover { background: var(--surface-alt); color: var(--text); }
+      .icon-btn svg { width: 1.05rem; height: 1.05rem; }
+      .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+      .confirm-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .confirm-row .q { color: var(--danger); font-weight: 600; font-size: 0.92rem; }
+      .small-btn {
+        border: 1px solid var(--border); background: var(--surface);
+        border-radius: 999px; padding: 0.3rem 0.85rem; font-weight: 600; font-size: 0.9rem;
+      }
+      .small-btn.danger { border-color: var(--danger); color: var(--danger); }
+      .empty { color: var(--dim); padding: 0.7rem 0 0.3rem; margin: 0; font-size: 0.95rem; }
+      .add-btn {
+        display: flex; align-items: center; gap: 0.45rem;
+        margin-top: 0.6rem; padding: 0.5rem 0.2rem;
+        border: none; background: none; color: var(--income);
+        font-weight: 700; font-size: 0.98rem; min-height: 2.75rem;
+      }
+      .add-btn svg { width: 1.05rem; height: 1.05rem; }
+
+      /* Répartition */
+      .donut-wrap { display: flex; align-items: center; gap: 1.1rem; margin-top: 0.8rem; flex-wrap: wrap; }
+      .donut { flex: none; width: 7.6rem; height: 7.6rem; }
+      .donut-legend { flex: 1; min-width: 10rem; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+      .donut-legend li { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.95rem; }
+      .donut-legend i { width: 0.65rem; height: 0.65rem; border-radius: 3px; flex: none; align-self: center; }
+      .donut-legend .lg-label { flex: 1; }
+      .donut-legend .lg-pct { color: var(--dim); font-size: 0.85rem; min-width: 2.6rem; text-align: right; }
+      .donut-legend .lg-amount { font-weight: 600; white-space: nowrap; }
+
+      /* Historique */
+      .history-row {
+        width: 100%; display: flex; align-items: center; gap: 0.6rem; text-align: left;
+        padding: 0.65rem 0.4rem; border: none; border-top: 1px solid var(--border);
+        background: none; border-radius: 0.5rem;
+      }
+      .history-row:first-of-type { border-top: none; }
+      .history-row:hover { background: var(--surface-alt); }
+      .history-row .h-month { flex: 1; font-weight: 600; text-transform: capitalize; }
+      .history-row .h-detail { color: var(--dim); font-size: 0.85rem; display: block; font-weight: 400; }
+      .history-row .h-rest { font-weight: 700; white-space: nowrap; }
+      .history-row .h-rest.negative { color: var(--danger); }
+      .history-row.current .h-month { color: var(--income); }
+
+      /* Modèle mensuel */
+      details.card summary {
+        cursor: pointer; font-weight: 700; font-size: 1.08rem;
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        min-height: 2.5rem; list-style: none;
+      }
+      details.card summary::-webkit-details-marker { display: none; }
+      details.card summary .chev { color: var(--dim); transition: transform 0.15s ease; flex: none; }
+      details.card[open] summary .chev { transform: rotate(180deg); }
+      .template-group { margin-top: 0.9rem; }
+      .template-group h3 { margin: 0; font-size: 0.92rem; font-weight: 700; color: var(--dim); }
+
+      /* Installation + mentions */
+      .install-box { display: flex; gap: 0.9rem; align-items: flex-start; }
+      .install-icon { width: 3.4rem; height: 3.4rem; border-radius: 0.85rem; flex: none; }
+      .install-text { flex: 1; min-width: 0; }
+      .install-title { margin: 0; font-weight: 700; font-size: 1.02rem; }
+      .install-sub { margin: 0.25rem 0 0; color: var(--dim); font-size: 0.92rem; line-height: 1.45; }
+      .install-btn {
+        margin-top: 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem;
+        background: var(--accent); color: var(--on-accent); border: none;
+        border-radius: 999px; padding: 0.65rem 1.15rem; font-weight: 700; min-height: 2.9rem;
+      }
+      .install-btn svg { width: 1.1rem; height: 1.1rem; }
+      .install-steps { margin-top: 0.9rem; border-top: 1px solid var(--border); padding-top: 0.8rem; font-size: 0.95rem; line-height: 1.55; }
+      .install-steps p { margin: 0 0 0.5rem; }
+      .install-steps ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.35rem; }
+      .install-note { color: var(--dim); font-size: 0.9rem; margin-top: 0.7rem !important; }
+      .notice { color: var(--dim); font-size: 0.88rem; line-height: 1.55; margin: 1.2rem 0.2rem 0; text-align: center; }
+      .notice.warn { color: var(--danger); font-weight: 600; }
+
+      /* Fenêtre d'ajout / modification */
+      .overlay {
+        position: fixed; inset: 0; z-index: 40;
+        background: rgba(8, 24, 22, 0.55);
+        display: grid; place-items: end center;
+        padding: 0;
+      }
+      .overlay[hidden] { display: none; }
+      @media (min-width: 40rem) { .overlay { place-items: center; padding: 1rem; } }
+      .sheet {
+        background: var(--surface); color: var(--text);
+        width: 100%; max-width: 28rem; max-height: 92dvh; overflow-y: auto;
+        border-radius: 1.25rem 1.25rem 0 0; padding: 1.25rem 1.25rem calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (min-width: 40rem) { .sheet { border-radius: 1.25rem; padding-bottom: 1.25rem; } }
+      .sheet h2 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+      .sheet .sheet-note { margin: 0.35rem 0 0; color: var(--dim); font-size: 0.92rem; line-height: 1.45; }
+      .field { display: block; margin-top: 1rem; }
+      .field[hidden] { display: none; }
+      .field span { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.35rem; }
+      .field input, .field select {
+        width: 100%; padding: 0.65rem 0.8rem; min-height: 3rem;
+        border: 1px solid var(--border); border-radius: 0.75rem;
+        background: var(--bg); font-size: 1rem;
+      }
+      .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .form-error { color: var(--danger); font-weight: 600; margin: 0.9rem 0 0; font-size: 0.93rem; }
+      .form-error[hidden] { display: none; }
+      .sheet-actions { display: flex; gap: 0.6rem; margin-top: 1.3rem; }
+      .btn-primary {
+        flex: 1; background: var(--accent); color: var(--on-accent); border: none;
+        border-radius: 999px; padding: 0.75rem 1rem; font-weight: 700; min-height: 3.1rem;
+      }
+      .btn-ghost {
+        border: 1px solid var(--border); background: none;
+        border-radius: 999px; padding: 0.75rem 1.1rem; font-weight: 600; min-height: 3.1rem;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="month-nav" aria-label="Choisir le mois">
+        <button type="button" class="nav-btn" id="prev-month" aria-label="Mois précédent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+        </button>
+        <div class="month-title">
+          <h1 id="month-name">Budget mensuel</h1>
+          <button type="button" class="today-link" id="go-today" hidden>Revenir au mois en cours</button>
+        </div>
+        <button type="button" class="nav-btn" id="next-month" aria-label="Mois suivant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+        </button>
+      </nav>
+
+      <section class="hero" aria-label="Reste à vivre du mois">
+        <p class="hero-label" id="hero-label">Reste à vivre</p>
+        <p class="hero-amount" id="hero-amount">—</p>
+        <p class="hero-sub" id="hero-sub"></p>
+        <div class="hero-bar" id="hero-bar" aria-hidden="true"></div>
+        <div class="hero-legend" id="hero-legend" aria-hidden="true"></div>
+      </section>
+
+      <div class="layout">
+        <div class="col-main" id="col-main"></div>
+        <div class="col-side">
+          <section class="card" aria-label="Répartition du mois">
+            <div class="card-head"><h2>Répartition</h2></div>
+            <div class="donut-wrap">
+              <svg class="donut" id="donut" viewBox="0 0 120 120" role="img" aria-label="Graphique de répartition des revenus du mois"></svg>
+              <ul class="donut-legend" id="donut-legend"></ul>
+            </div>
+          </section>
+
+          <section class="card" aria-label="Historique des mois">
+            <div class="card-head"><h2>Historique</h2></div>
+            <div id="history"></div>
+          </section>
+
+          <details class="card" id="template-card">
+            <summary>
+              Modèle mensuel
+              <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.5 9.5 6.5 6.5 6.5-6.5"/></svg>
+            </summary>
+            <p class="card-note">Les revenus et dépenses qui reviennent chaque mois. Un changement ici s'applique aux mois pas encore créés ; les mois déjà ouverts gardent leurs montants, modifiables ligne par ligne.</p>
+            <div id="template-groups"></div>
+          </details>
+
+          <section class="card" id="install-card" hidden aria-label="Installer l'application">
+            <div class="install-box">
+              <img class="install-icon" src="assets/icon-192.png" alt="" width="54" height="54" />
+              <div class="install-text">
+                <p class="install-title">Budget mensuel en application</p>
+                <p class="install-sub">Ajoute ce site à ton écran d'accueil : il s'ouvrira comme une application, avec son icône « Budget mensuel », sur Android et iPhone.</p>
+                <button type="button" class="install-btn" id="install-btn" aria-expanded="false" aria-controls="install-steps">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+                  Installer l'application
+                </button>
+                <div class="install-steps" id="install-steps" hidden></div>
+                <p class="install-sub" id="install-done" hidden>Application installée : tu la trouveras sur ton écran d'accueil.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <p class="notice warn" id="storage-warning" hidden>Ton navigateur refuse la sauvegarde locale : tes chiffres ne seront gardés que pendant cette visite.</p>
+      <p class="notice">Tes données sont sauvegardées sur cet appareil uniquement, dans ce navigateur — sans compte ni serveur. Elles ne te suivent pas sur un autre téléphone ou ordinateur, et disparaissent si tu effaces les données du navigateur.</p>
+    </main>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <h2 id="sheet-title"></h2>
+        <p class="sheet-note" id="sheet-note" hidden></p>
+        <form id="sheet-form" novalidate>
+          <label class="field">
+            <span id="field-label-name">Libellé</span>
+            <input type="text" id="field-label" autocomplete="off" maxlength="80" />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Montant (€)</span>
+              <input type="text" id="field-amount" inputmode="decimal" autocomplete="off" placeholder="0,00" />
+            </label>
+            <label class="field" id="field-date-wrap" hidden>
+              <span>Date</span>
+              <input type="date" id="field-date" />
+            </label>
+            <label class="field" id="field-end-wrap" hidden>
+              <span>Jusqu'à (optionnel)</span>
+              <input type="month" id="field-end" />
+            </label>
+          </div>
+          <label class="field" id="field-category-wrap" hidden>
+            <span>Catégorie</span>
+            <select id="field-category"></select>
+          </label>
+          <p class="form-error" id="form-error" hidden></p>
+          <div class="sheet-actions">
+            <button type="button" class="btn-ghost" id="sheet-cancel">Annuler</button>
+            <button type="submit" class="btn-primary" id="sheet-submit">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script>
+      (function () {
+        "use strict";
+
+        var STORAGE_KEY = "budget-mensuel-v1";
+        var CATEGORIES = ["Alimentation", "Transport", "Études", "Loisirs", "Santé", "Shopping", "Autre"];
+        var CATEGORY_COLORS = {
+          "Alimentation": "#177e6c",
+          "Transport": "#4c7dd9",
+          "Études": "#7a5ea8",
+          "Loisirs": "#d95d8f",
+          "Santé": "#c7512f",
+          "Shopping": "#d98e1f",
+          "Autre": "#5c6b68"
+        };
+        var KIND_META = {
+          income: { title: "Revenus", color: "var(--income)", addLabel: "Ajouter un revenu ponctuel" },
+          fixed: { title: "Dépenses fixes", color: "var(--fixed)", addLabel: "Ajouter une dépense fixe" },
+          savings: { title: "Épargne", color: "var(--savings)", addLabel: "Ajouter une épargne" }
+        };
+        var euroFmt = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+        var monthFmt = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+        var dayFmt = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+
+        function fmt(cents) { return euroFmt.format(cents / 100); }
+        function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function parseAmount(raw) {
+          var cleaned = String(raw).replace(/[\s€]/g, "").replace(",", ".");
+          if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+          var cents = Math.round(Number(cleaned) * 100);
+          return isFinite(cents) ? cents : null;
+        }
+        function centsToInput(cents) {
+          return (cents / 100).toFixed(2).replace(".", ",").replace(/,00$/, "");
+        }
+
+        /* ---------- Mois ---------- */
+        function monthKey(y, m) { return y + "-" + String(m).padStart(2, "0"); }
+        function keyParts(key) { var p = key.split("-"); return { y: Number(p[0]), m: Number(p[1]) }; }
+        function shiftMonth(key, delta) {
+          var p = keyParts(key);
+          var d = new Date(p.y, p.m - 1 + delta, 1);
+          return monthKey(d.getFullYear(), d.getMonth() + 1);
+        }
+        function monthName(key) {
+          var p = keyParts(key);
+          return monthFmt.format(new Date(p.y, p.m - 1, 1));
+        }
+        function todayKey() {
+          var n = new Date();
+          return monthKey(n.getFullYear(), n.getMonth() + 1);
+        }
+        function todayISO() {
+          var n = new Date();
+          return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+        }
+
+        /* ---------- Données de départ (chiffres confirmés) ---------- */
+        function seedState() {
+          var template = [
+            { id: uid(), kind: "income", label: "Bourse CROUS", amountCents: 66300, endMonth: null },
+            { id: uid(), kind: "fixed", label: "Permis de conduire", amountCents: 25000, endMonth: "2027-06" },
+            { id: uid(), kind: "fixed", label: "Forfait Free Mobile + YouTube Premium", amountCents: 2300, endMonth: null },
+            { id: uid(), kind: "savings", label: "Épargne", amountCents: 30000, endMonth: null }
+          ];
+          var state = { version: 1, template: template, months: {} };
+
+          // Décembre 2026 : pas de permis, pas d'épargne, code payé 30 €,
+          // et 25,13 € restants pour finir le mois.
+          state.months["2026-12"] = {
+            touched: true,
+            lines: [
+              { id: uid(), kind: "income", label: "Bourse CROUS", amountCents: 66300, oneOff: false },
+              { id: uid(), kind: "fixed", label: "Forfait Free Mobile + YouTube Premium", amountCents: 2300, oneOff: false },
+              { id: uid(), kind: "savings", label: "Épargne", amountCents: 0, oneOff: false }
+            ],
+            expenses: [
+              { id: uid(), label: "Code de la route (examen Ornikar)", amountCents: 3000, category: "Transport", date: "2026-12-17" },
+              { id: uid(), label: "Dépenses déjà faites au 17 décembre", amountCents: 58487, category: "Autre", date: "2026-12-17" }
+            ]
+          };
+
+          // Janvier 2027 : épargne de 250 € ce mois-là, puis 300 €.
+          var jan = monthFromTemplate(state, "2027-01");
+          jan.touched = true;
+          jan.lines.forEach(function (l) { if (l.kind === "savings") l.amountCents = 25000; });
+          state.months["2027-01"] = jan;
+
+          return state;
+        }
+
+        function monthFromTemplate(state, key) {
+          return {
+            touched: false,
+            lines: state.template
+              .filter(function (t) { return !t.endMonth || t.endMonth >= key; })
+              .map(function (t) {
+                return { id: uid(), kind: t.kind, label: t.label, amountCents: t.amountCents, oneOff: false };
+              }),
+            expenses: []
+          };
+        }
+
+        /* ---------- Sauvegarde locale ---------- */
+        var storageOk = true;
+        function loadState() {
+          try {
+            var raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              if (parsed && parsed.version === 1 && Array.isArray(parsed.template) && parsed.months) return parsed;
+            }
+          } catch (e) { storageOk = false; }
+          return seedState();
+        }
+        function saveState() {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {
+            storageOk = false;
+            document.getElementById("storage-warning").hidden = false;
+          }
+        }
+
+        var state = loadState();
+        var currentKey = todayKey();
+        var pendingDelete = null; // {type:'line'|'expense'|'template', id}
+
+        function ensureMonth(key) {
+          if (!state.months[key]) {
+            state.months[key] = monthFromTemplate(state, key);
+            saveState();
+          }
+          return state.months[key];
+        }
+        function totals(month) {
+          var t = { income: 0, fixed: 0, savings: 0, daily: 0, remaining: 0 };
+          month.lines.forEach(function (l) { t[l.kind] += l.amountCents; });
+          month.expenses.forEach(function (e) { t.daily += e.amountCents; });
+          t.remaining = t.income - t.fixed - t.savings - t.daily;
+          return t;
+        }
+        function touch(key) {
+          state.months[key].touched = true;
+          saveState();
+        }
+
+        /* ---------- Rendu ---------- */
+        var ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+        var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+        var ICON_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+        function rowActions(type, id, label) {
+          if (pendingDelete && pendingDelete.type === type && pendingDelete.id === id) {
+            return '<span class="confirm-row"><span class="q">Supprimer ?</span>' +
+              '<button type="button" class="small-btn danger" data-action="confirm-delete">Oui</button>' +
+              '<button type="button" class="small-btn" data-action="cancel-delete">Non</button></span>';
+          }
+          return '<button type="button" class="icon-btn" data-action="edit-' + type + '" data-id="' + id + '" aria-label="Modifier ' + esc(label) + '">' + ICON_EDIT + '</button>' +
+            '<button type="button" class="icon-btn danger" data-action="delete-' + type + '" data-id="' + id + '" aria-label="Supprimer ' + esc(label) + '">' + ICON_TRASH + '</button>';
+        }
+
+        function renderHero(month, t) {
+          document.getElementById("month-name").textContent = monthName(currentKey);
+          document.getElementById("go-today").hidden = currentKey === todayKey();
+          var isCurrent = currentKey === todayKey();
+          document.getElementById("hero-label").textContent = isCurrent ? "Reste à vivre ce mois-ci" : "Reste à vivre — " + monthName(currentKey);
+          var amount = document.getElementById("hero-amount");
+          amount.textContent = fmt(t.remaining);
+          amount.classList.toggle("negative", t.remaining < 0);
+          var out = t.fixed + t.savings + t.daily;
+          document.getElementById("hero-sub").innerHTML =
+            "Revenus <strong>" + fmt(t.income) + "</strong> · sorties <strong>" + fmt(out) + "</strong>" +
+            (t.remaining < 0 ? " · <strong>dépassement de " + fmt(-t.remaining) + "</strong>" : "");
+
+          var bar = document.getElementById("hero-bar");
+          var legend = document.getElementById("hero-legend");
+          var base = Math.max(t.income, out, 1);
+          var segs = [
+            { cls: "seg-fixed", label: "Fixes", value: t.fixed, color: "#f08a63" },
+            { cls: "seg-savings", label: "Épargne", value: t.savings, color: "#f2b04e" },
+            { cls: "seg-daily", label: "Quotidien", value: t.daily, color: "#b79ce0" }
+          ];
+          bar.innerHTML = segs.map(function (s) {
+            return '<span class="' + s.cls + '" style="width:' + (s.value / base * 100) + '%"></span>';
+          }).join("");
+          legend.innerHTML = segs.filter(function (s) { return s.value > 0; }).map(function (s) {
+            return '<span><i style="background:' + s.color + '"></i>' + s.label + " " + fmt(s.value) + "</span>";
+          }).join("");
+        }
+
+        function renderSections(month, t) {
+          var html = "";
+          ["income", "fixed", "savings"].forEach(function (kind) {
+            var meta = KIND_META[kind];
+            var lines = month.lines.filter(function (l) { return l.kind === kind; });
+            html += '<section class="card" aria-label="' + meta.title + '">' +
+              '<div class="card-head"><h2><i style="background:' + meta.color + '"></i>' + meta.title + '</h2>' +
+              '<span class="card-total">' + fmt(t[kind]) + "</span></div>";
+            if (kind === "income") {
+              html += '<p class="card-note">Un revenu ponctuel ne compte que pour ' + monthName(currentKey) + ".</p>";
+            }
+            if (!lines.length) {
+              html += '<p class="empty">Rien pour ce mois.</p>';
+            } else {
+              html += '<ul class="rows">' + lines.map(function (l) {
+                return '<li class="row"><div class="row-main"><span class="row-label">' + esc(l.label) +
+                  (l.oneOff ? '<span class="badge">ponctuel</span>' : "") +
+                  '</span></div><span class="row-amount">' + fmt(l.amountCents) + "</span>" +
+                  rowActions("line", l.id, l.label) + "</li>";
+              }).join("") + "</ul>";
+            }
+            html += '<button type="button" class="add-btn" data-action="add-line" data-kind="' + kind + '">' + ICON_PLUS + meta.addLabel + "</button></section>";
+          });
+
+          // Dépenses du quotidien
+          var expenses = month.expenses.slice().sort(function (a, b) {
+            return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+          });
+          html += '<section class="card" aria-label="Dépenses du quotidien">' +
+            '<div class="card-head"><h2><i style="background:var(--daily)"></i>Dépenses du quotidien</h2>' +
+            '<span class="card-total">' + fmt(t.daily) + "</span></div>";
+          if (!expenses.length) {
+            html += '<p class="empty">Aucune dépense enregistrée ce mois-ci.</p>';
+          } else {
+            html += '<ul class="rows">' + expenses.map(function (e) {
+              var d = new Date(e.date + "T12:00:00");
+              return '<li class="row"><span class="cat-dot" style="background:' + (CATEGORY_COLORS[e.category] || "#5c6b68") + '"></span>' +
+                '<div class="row-main"><span class="row-label">' + esc(e.label) + '</span>' +
+                '<span class="row-meta">' + esc(e.category) + " · " + dayFmt.format(d) + "</span></div>" +
+                '<span class="row-amount">' + fmt(e.amountCents) + "</span>" +
+                rowActions("expense", e.id, e.label) + "</li>";
+            }).join("") + "</ul>";
+          }
+          html += '<button type="button" class="add-btn" data-action="add-expense">' + ICON_PLUS + "Ajouter une dépense</button></section>";
+
+          document.getElementById("col-main").innerHTML = html;
+        }
+
+        function renderDonut(t) {
+          var parts = [
+            { label: "Dépenses fixes", value: t.fixed, color: "#c7512f" },
+            { label: "Épargne", value: t.savings, color: "#d98e1f" },
+            { label: "Quotidien", value: t.daily, color: "#7a5ea8" },
+            { label: "Reste à vivre", value: Math.max(t.remaining, 0), color: "#2e9e7b" }
+          ];
+          var total = parts.reduce(function (s, p) { return s + p.value; }, 0);
+          var svg = document.getElementById("donut");
+          var R = 46, C = 2 * Math.PI * R, offset = 0;
+          var circles = '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="var(--surface-alt)" stroke-width="17"/>';
+          if (total > 0) {
+            parts.forEach(function (p) {
+              if (p.value <= 0) return;
+              var frac = p.value / total;
+              circles += '<circle cx="60" cy="60" r="' + R + '" fill="none" stroke="' + p.color + '" stroke-width="17"' +
+                ' stroke-dasharray="' + (frac * C) + " " + C + '"' +
+                ' stroke-dashoffset="' + (-offset * C) + '"' +
+                ' transform="rotate(-90 60 60)"/>';
+              offset += frac;
+            });
+          }
+          circles += '<text x="60" y="57" text-anchor="middle" font-size="10.5" fill="var(--dim)" font-weight="600">Revenus</text>' +
+            '<text x="60" y="74" text-anchor="middle" font-size="15" fill="var(--text)" font-weight="800">' + esc(fmt(t.income)) + "</text>";
+          svg.innerHTML = circles;
+
+          document.getElementById("donut-legend").innerHTML = parts.map(function (p) {
+            var pct = t.income > 0 ? Math.round(p.value / t.income * 100) : 0;
+            return '<li><i style="background:' + p.color + '"></i><span class="lg-label">' + p.label + "</span>" +
+              '<span class="lg-pct">' + pct + " %</span>" +
+              '<span class="lg-amount">' + fmt(p.value) + "</span></li>";
+          }).join("");
+        }
+
+        function renderHistory() {
+          var tk = todayKey();
+          var keys = Object.keys(state.months)
+            .filter(function (k) { return k <= tk || state.months[k].touched; })
+            .sort().reverse();
+          var el = document.getElementById("history");
+          if (!keys.length) {
+            el.innerHTML = '<p class="empty">Aucun mois pour le moment.</p>';
+            return;
+          }
+          el.innerHTML = keys.map(function (k) {
+            var t = totals(state.months[k]);
+            return '<button type="button" class="history-row' + (k === currentKey ? " current" : "") + '" data-action="goto-month" data-key="' + k + '">' +
+              '<span class="h-month">' + monthName(k) +
+              '<span class="h-detail">Revenus ' + fmt(t.income) + " · sorties " + fmt(t.fixed + t.savings + t.daily) + "</span></span>" +
+              '<span class="h-rest' + (t.remaining < 0 ? " negative" : "") + '">' + fmt(t.remaining) + "</span></button>";
+          }).join("");
+        }
+
+        function renderTemplate() {
+          var html = "";
+          ["income", "fixed", "savings"].forEach(function (kind) {
+            var lines = state.template.filter(function (l) { return l.kind === kind; });
+            html += '<div class="template-group"><h3>' + KIND_META[kind].title + "</h3>";
+            if (!lines.length) {
+              html += '<p class="empty">Rien dans le modèle.</p>';
+            } else {
+              html += '<ul class="rows">' + lines.map(function (l) {
+                var meta = l.endMonth ? "jusqu'en " + monthName(l.endMonth) : "chaque mois";
+                return '<li class="row"><div class="row-main"><span class="row-label">' + esc(l.label) + '</span>' +
+                  '<span class="row-meta">' + meta + '</span></div>' +
+                  '<span class="row-amount">' + fmt(l.amountCents) + "</span>" +
+                  rowActions("template", l.id, l.label) + "</li>";
+              }).join("") + "</ul>";
+            }
+            html += '<button type="button" class="add-btn" data-action="add-template" data-kind="' + kind + '">' + ICON_PLUS +
+              (kind === "income" ? "Ajouter un revenu récurrent" : kind === "fixed" ? "Ajouter une dépense fixe récurrente" : "Ajouter une épargne récurrente") +
+              "</button></div>";
+          });
+          document.getElementById("template-groups").innerHTML = html;
+        }
+
+        function render() {
+          var month = ensureMonth(currentKey);
+          var t = totals(month);
+          renderHero(month, t);
+          renderSections(month, t);
+          renderDonut(t);
+          renderHistory();
+          renderTemplate();
+          if (!storageOk) document.getElementById("storage-warning").hidden = false;
+        }
+
+        /* ---------- Fenêtre d'ajout / modification ---------- */
+        var overlay = document.getElementById("overlay");
+        var sheetForm = document.getElementById("sheet-form");
+        var editing = null; // {type:'line'|'expense'|'template', id|null, kind}
+
+        var categorySelect = document.getElementById("field-category");
+        categorySelect.innerHTML = CATEGORIES.map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+        }).join("");
+
+        function openSheet(cfg) {
+          editing = cfg;
+          document.getElementById("sheet-title").textContent = cfg.title;
+          var note = document.getElementById("sheet-note");
+          note.textContent = cfg.note || "";
+          note.hidden = !cfg.note;
+          document.getElementById("field-label-name").textContent = cfg.labelName || "Libellé";
+          document.getElementById("field-label").value = cfg.label || "";
+          document.getElementById("field-label").placeholder = cfg.placeholder || "";
+          document.getElementById("field-amount").value = cfg.amountCents != null ? centsToInput(cfg.amountCents) : "";
+          document.getElementById("field-date-wrap").hidden = cfg.type !== "expense";
+          document.getElementById("field-category-wrap").hidden = cfg.type !== "expense";
+          document.getElementById("field-end-wrap").hidden = cfg.type !== "template";
+          if (cfg.type === "expense") {
+            document.getElementById("field-date").value = cfg.date || defaultExpenseDate();
+            categorySelect.value = CATEGORIES.indexOf(cfg.category) >= 0 ? cfg.category : "Alimentation";
+          }
+          if (cfg.type === "template") {
+            document.getElementById("field-end").value = cfg.endMonth || "";
+          }
+          var err = document.getElementById("form-error");
+          err.hidden = true;
+          overlay.hidden = false;
+          document.getElementById("field-label").focus();
+        }
+        function closeSheet() {
+          overlay.hidden = true;
+          editing = null;
+        }
+        function defaultExpenseDate() {
+          if (currentKey === todayKey()) return todayISO();
+          return currentKey + "-01";
+        }
+
+        sheetForm.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (!editing) return;
+          var label = document.getElementById("field-label").value.trim();
+          var cents = parseAmount(document.getElementById("field-amount").value);
+          var err = document.getElementById("form-error");
+          if (!label) {
+            err.textContent = "Donne un libellé, par exemple « Courses » ou « Prime ».";
+            err.hidden = false;
+            return;
+          }
+          if (cents === null) {
+            err.textContent = "Entre un montant valide, par exemple 250 ou 23,50.";
+            err.hidden = false;
+            return;
+          }
+          var month = ensureMonth(currentKey);
+          if (editing.type === "line") {
+            if (editing.id) {
+              month.lines.forEach(function (l) {
+                if (l.id === editing.id) { l.label = label; l.amountCents = cents; }
+              });
+            } else {
+              month.lines.push({
+                id: uid(), kind: editing.kind, label: label, amountCents: cents,
+                oneOff: editing.kind === "income"
+              });
+            }
+            touch(currentKey);
+          } else if (editing.type === "expense") {
+            var date = document.getElementById("field-date").value || defaultExpenseDate();
+            var category = categorySelect.value;
+            if (editing.id) {
+              month.expenses.forEach(function (e) {
+                if (e.id === editing.id) {
+                  e.label = label; e.amountCents = cents; e.category = category; e.date = date;
+                }
+              });
+            } else {
+              month.expenses.push({ id: uid(), label: label, amountCents: cents, category: category, date: date });
+            }
+            touch(currentKey);
+          } else if (editing.type === "template") {
+            var endMonth = document.getElementById("field-end").value || null;
+            if (editing.id) {
+              state.template.forEach(function (l) {
+                if (l.id === editing.id) { l.label = label; l.amountCents = cents; l.endMonth = endMonth; }
+              });
+            } else {
+              state.template.push({ id: uid(), kind: editing.kind, label: label, amountCents: cents, endMonth: endMonth });
+            }
+            saveState();
+          }
+          closeSheet();
+          render();
+        });
+        document.getElementById("sheet-cancel").addEventListener("click", closeSheet);
+        overlay.addEventListener("click", function (ev) { if (ev.target === overlay) closeSheet(); });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && !overlay.hidden) closeSheet();
+        });
+
+        /* ---------- Actions ---------- */
+        function findLine(id) {
+          var found = null;
+          ensureMonth(currentKey).lines.forEach(function (l) { if (l.id === id) found = l; });
+          return found;
+        }
+        function findExpense(id) {
+          var found = null;
+          ensureMonth(currentKey).expenses.forEach(function (e) { if (e.id === id) found = e; });
+          return found;
+        }
+        function findTemplate(id) {
+          var found = null;
+          state.template.forEach(function (l) { if (l.id === id) found = l; });
+          return found;
+        }
+
+        document.addEventListener("click", function (ev) {
+          var btn = ev.target.closest("[data-action]");
+          if (!btn) return;
+          var action = btn.getAttribute("data-action");
+          var id = btn.getAttribute("data-id");
+          var kind = btn.getAttribute("data-kind");
+
+          if (action === "goto-month") {
+            currentKey = btn.getAttribute("data-key");
+            pendingDelete = null;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else if (action === "add-line") {
+            var titles = {
+              income: "Ajouter un revenu ponctuel",
+              fixed: "Ajouter une dépense fixe",
+              savings: "Ajouter une épargne"
+            };
+            var notes = {
+              income: "Ce revenu ne compte que pour " + monthName(currentKey) + " ; il ne se répétera pas les autres mois.",
+              fixed: "Cette dépense ne compte que pour " + monthName(currentKey) + ". Pour une dépense qui revient chaque mois, passe par le modèle mensuel.",
+              savings: "Cette épargne ne compte que pour " + monthName(currentKey) + "."
+            };
+            var placeholders = { income: "Ex. : prime, aide, vente…", fixed: "Ex. : assurance, abonnement…", savings: "Ex. : épargne" };
+            openSheet({ type: "line", id: null, kind: kind, title: titles[kind], note: notes[kind], placeholder: placeholders[kind] });
+          } else if (action === "edit-line") {
+            var line = findLine(id);
+            if (line) openSheet({
+              type: "line", id: id, kind: line.kind,
+              title: "Modifier — " + KIND_META[line.kind].title.toLowerCase(),
+              note: line.oneOff ? "Revenu ponctuel de " + monthName(currentKey) + " uniquement." : "Modification pour " + monthName(currentKey) + " uniquement.",
+              label: line.label, amountCents: line.amountCents
+            });
+          } else if (action === "add-expense") {
+            openSheet({ type: "expense", id: null, title: "Ajouter une dépense", placeholder: "Ex. : courses, essence, resto…" });
+          } else if (action === "edit-expense") {
+            var exp = findExpense(id);
+            if (exp) openSheet({
+              type: "expense", id: id, title: "Modifier la dépense",
+              label: exp.label, amountCents: exp.amountCents, category: exp.category, date: exp.date
+            });
+          } else if (action === "add-template") {
+            var ttitles = {
+              income: "Ajouter un revenu récurrent",
+              fixed: "Ajouter une dépense fixe récurrente",
+              savings: "Ajouter une épargne récurrente"
+            };
+            openSheet({
+              type: "template", id: null, kind: kind, title: ttitles[kind],
+              note: "Elle apparaîtra dans les mois pas encore créés. « Jusqu'à » permet de l'arrêter après un mois donné, comme le permis jusqu'en juin 2027."
+            });
+          } else if (action === "edit-template") {
+            var tpl = findTemplate(id);
+            if (tpl) openSheet({
+              type: "template", id: id, kind: tpl.kind, title: "Modifier le modèle",
+              note: "S'applique aux mois pas encore créés ; les mois déjà ouverts gardent leurs montants.",
+              label: tpl.label, amountCents: tpl.amountCents, endMonth: tpl.endMonth
+            });
+          } else if (action === "delete-line" || action === "delete-expense" || action === "delete-template") {
+            pendingDelete = { type: action.replace("delete-", ""), id: id };
+            render();
+          } else if (action === "cancel-delete") {
+            pendingDelete = null;
+            render();
+          } else if (action === "confirm-delete") {
+            if (!pendingDelete) return;
+            var month = ensureMonth(currentKey);
+            if (pendingDelete.type === "line") {
+              month.lines = month.lines.filter(function (l) { return l.id !== pendingDelete.id; });
+              touch(currentKey);
+            } else if (pendingDelete.type === "expense") {
+              month.expenses = month.expenses.filter(function (e) { return e.id !== pendingDelete.id; });
+              touch(currentKey);
+            } else if (pendingDelete.type === "template") {
+              state.template = state.template.filter(function (l) { return l.id !== pendingDelete.id; });
+              saveState();
+            }
+            pendingDelete = null;
+            render();
+          }
+        });
+
+        document.getElementById("prev-month").addEventListener("click", function () {
+          currentKey = shiftMonth(currentKey, -1);
+          pendingDelete = null;
+          render();
+        });
+        document.getElementById("next-month").addEventListener("click", function () {
+          currentKey = shiftMonth(currentKey, 1);
+          pendingDelete = null;
+          render();
+        });
+        document.getElementById("go-today").addEventListener("click", function () {
+          currentKey = todayKey();
+          pendingDelete = null;
+          render();
+        });
+
+        /* ---------- Installation en application ---------- */
+        var installCard = document.getElementById("install-card");
+        var installBtn = document.getElementById("install-btn");
+        var installSteps = document.getElementById("install-steps");
+        var deferredPrompt = null;
+        var ua = window.navigator.userAgent || "";
+        var isIOS = /iphone|ipad|ipod/i.test(ua) ||
+          (/macintosh/i.test(ua) && window.navigator.maxTouchPoints > 1);
+        var isAndroid = /android/i.test(ua);
+        var inAppBrowser = /instagram|fbav|fban|whatsapp|line\//i.test(ua);
+
+        function isStandalone() {
+          return window.matchMedia("(display-mode: standalone)").matches ||
+            window.navigator.standalone === true;
+        }
+        function instructionsHtml() {
+          if (isIOS) {
+            return "<p>Sur iPhone / iPad, avec Safari :</p><ol>" +
+              (inAppBrowser ? "<li>Ouvre d'abord ce lien dans <strong>Safari</strong> (l'installation ne marche pas depuis WhatsApp ou Instagram).</li>" : "") +
+              "<li>Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut), en bas de Safari.</li>" +
+              "<li>Fais défiler et touche <strong>« Sur l'écran d'accueil »</strong>.</li>" +
+              "<li>Touche <strong>« Ajouter »</strong> : l'icône « Budget mensuel » apparaît sur ton écran d'accueil.</li></ol>" +
+              '<p class="install-note">Sur iPhone, l\'application installée a ses propres données, séparées de celles de Safari : elle repartira des chiffres de départ la première fois, puis tout sera sauvegardé dans l\'application.</p>';
+          }
+          if (isAndroid) {
+            return "<p>Sur Android, avec Chrome :</p><ol>" +
+              (inAppBrowser ? "<li>Ouvre d'abord ce lien dans <strong>Chrome</strong> (l'installation ne marche pas depuis WhatsApp ou Instagram).</li>" : "") +
+              "<li>Touche le menu <strong>⋮</strong> en haut à droite de Chrome.</li>" +
+              "<li>Touche <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</li>" +
+              "<li>Confirme : l'icône « Budget mensuel » apparaît sur ton écran d'accueil.</li></ol>";
+          }
+          return "<p>Sur ton téléphone :</p><ol>" +
+            "<li><strong>iPhone (Safari)</strong> : bouton <strong>Partager</strong>, puis <strong>« Sur l'écran d'accueil »</strong>, puis « Ajouter ».</li>" +
+            "<li><strong>Android (Chrome)</strong> : menu <strong>⋮</strong>, puis <strong>« Installer l'application »</strong> ou « Ajouter à l'écran d'accueil ».</li></ol>" +
+            '<p class="install-note">Sur ordinateur, Chrome et Edge proposent aussi « Installer l\'application » dans leur menu.</p>';
+        }
+        if (!isStandalone()) installCard.hidden = false;
+        window.addEventListener("beforeinstallprompt", function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (!isStandalone()) installCard.hidden = false;
+        });
+        window.addEventListener("appinstalled", function () {
+          deferredPrompt = null;
+          installBtn.hidden = true;
+          installSteps.hidden = true;
+          document.getElementById("install-done").hidden = false;
+          installCard.hidden = false;
+        });
+        installBtn.addEventListener("click", function () {
+          if (deferredPrompt) {
+            var promptEvent = deferredPrompt;
+            deferredPrompt = null;
+            promptEvent["prompt"]();
+            if (promptEvent.userChoice) {
+              promptEvent.userChoice.then(function (choice) {
+                if (!choice || choice.outcome !== "accepted") {
+                  installSteps.innerHTML = instructionsHtml();
+                  installSteps.hidden = false;
+                  installBtn.setAttribute("aria-expanded", "true");
+                }
+              });
+            }
+            return;
+          }
+          var open = installSteps.hidden;
+          if (open) installSteps.innerHTML = instructionsHtml();
+          installSteps.hidden = !open;
+          installBtn.setAttribute("aria-expanded", String(open));
+        });
+
+        /* Service worker : cache hors-ligne quand le site est hébergé
+           (GitHub Pages). Silencieux si le navigateur le refuse. */
+        if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+          window.addEventListener("load", function () {
+            navigator.serviceWorker.register("assets/sw.js").catch(function () {});
+          });
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,52 @@
+// Service worker du Budget mensuel (version GitHub Pages / PWA).
+// Il met la page et ses icônes en cache pour un usage hors-ligne.
+// Les données du budget ne passent jamais par ici : elles restent
+// dans le localStorage du navigateur, sur l'appareil.
+const CACHE = 'budget-mensuel-v1';
+// Le fichier peut vivre à la racine du site ou dans assets/ :
+// on retrouve la racine à partir de son propre emplacement.
+const ROOT = self.location.pathname.includes('/assets/') ? '../' : './';
+const ASSETS = [
+  ROOT + 'index.html',
+  ROOT + 'assets/manifest.webmanifest',
+  ROOT + 'assets/icon-180.png',
+  ROOT + 'assets/icon-192.png',
+  ROOT + 'assets/icon-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.allSettled(ASSETS.map((a) => c.add(a))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  // Réseau d'abord pour la page : les mises à jour du site apparaissent
+  // tout de suite, le cache ne sert que hors-ligne.
+  if (e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(ROOT + 'index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match(ROOT + 'index.html'))
+    );
+    return;
+  }
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+});
