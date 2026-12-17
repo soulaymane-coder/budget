@@ -15,9 +15,9 @@
     <meta property="og:title" content="Budget mensuel" />
     <meta property="og:description" content="Mon budget mois par mois : revenus, dépenses fixes, épargne et reste à vivre." />
     <meta property="og:type" content="website" />
-    <link rel="manifest" href="assets/manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
     <title>Budget mensuel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -337,7 +337,7 @@
 
           <section class="card" id="install-card" hidden aria-label="Installer l'application">
             <div class="install-box">
-              <img class="install-icon" src="assets/icon-192.png" alt="" width="54" height="54" />
+              <img class="install-icon" src="icon-192.png" onerror="this.onerror=null;this.src='assets/icon-192.png'" alt="" width="54" height="54" />
               <div class="install-text">
                 <p class="install-title">Budget mensuel en application</p>
                 <p class="install-sub">Ajoute ce site à ton écran d'accueil : il s'ouvrira comme une application, avec son icône « Budget mensuel », sur Android et iPhone.</p>
@@ -1019,7 +1019,9 @@
            (GitHub Pages). Silencieux si le navigateur le refuse. */
         if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
           window.addEventListener("load", function () {
-            navigator.serviceWorker.register("assets/sw.js").catch(function () {});
+            navigator.serviceWorker.register("sw.js").catch(function () {
+              return navigator.serviceWorker.register("assets/sw.js");
+            }).catch(function () {});
           });
         }
 
